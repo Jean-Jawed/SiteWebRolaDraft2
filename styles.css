@@ -96,6 +96,57 @@ body {
     overflow: hidden;
 }
 
+/* Hamburger menu (mobile only) */
+.hamburger {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1001;
+    background: white;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.hamburger span {
+    display: block;
+    width: 25px;
+    height: 2px;
+    background: black;
+    transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -6px);
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
+
+.sidebar-overlay.active {
+    display: block;
+}
+
 .sidebar {
     width: 250px;
     background: white;
@@ -108,7 +159,8 @@ body {
     justify-content: space-between;
     padding: 2rem 1.5rem;
     box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
-    z-index: 100;
+    z-index: 1000;
+    overflow-y: auto;
 }
 
 .site-title {
@@ -151,8 +203,26 @@ body {
     background: black;
 }
 
+.menu-item.expandable {
+    position: relative;
+}
+
 .menu-title {
     display: block;
+    position: relative;
+    padding-left: 1.2rem;
+}
+
+.menu-title::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    transition: transform 0.3s ease;
+    font-size: 0.8rem;
+}
+
+.expandable.expanded .menu-title::before {
+    transform: rotate(90deg);
 }
 
 .submenu {
@@ -191,6 +261,7 @@ body {
     font-size: 0.75rem;
     line-height: 1.6;
     color: #666;
+    margin-top: 2rem;
 }
 
 .footer a {
@@ -210,6 +281,8 @@ body {
     background: black;
     position: relative;
     transition: background 0.5s ease;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .content-area.has-content {
@@ -226,15 +299,15 @@ body {
     text-align: center;
     opacity: 1;
     transition: opacity 0.5s ease;
+    pointer-events: none;
 }
 
 .placeholder.hidden {
     opacity: 0;
-    pointer-events: none;
 }
 
 .gallery {
-    display: flex;
+    display: none;
     height: 100vh;
     overflow-x: auto;
     overflow-y: hidden;
@@ -246,6 +319,7 @@ body {
 }
 
 .gallery.visible {
+    display: flex;
     opacity: 1;
 }
 
@@ -288,10 +362,10 @@ body {
     display: none;
     padding: 4rem;
     max-width: 800px;
-    margin: 0 auto;
     line-height: 1.8;
     opacity: 0;
     transition: opacity 0.5s ease;
+    min-height: 100vh;
 }
 
 .about-content.visible,
@@ -309,7 +383,7 @@ body {
     width: 100vw;
     height: 100vh;
     background: rgba(0, 0, 0, 0.95);
-    z-index: 1000;
+    z-index: 2000;
     align-items: center;
     justify-content: center;
 }
@@ -325,7 +399,7 @@ body {
     font-size: 3rem;
     color: white;
     cursor: pointer;
-    z-index: 1001;
+    z-index: 2001;
     transition: opacity 0.3s ease;
 }
 
@@ -365,42 +439,82 @@ body {
 }
 
 /* ==================== RESPONSIVE ==================== */
-@media (max-width: 768px) {
+
+/* Tablette et mobile landscape */
+@media (max-width: 1024px) and (orientation: landscape) {
     .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        padding: 1rem;
+        width: 200px;
+        padding: 1.5rem 1rem;
+    }
+    
+    .content-area {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+    }
+    
+    .gallery-item {
+        height: calc(100vh - 3rem);
+    }
+    
+    .about-content,
+    .contact-content {
+        padding: 3rem 2rem;
+    }
+}
+
+/* Mobile portrait */
+@media (max-width: 768px) {
+    .hamburger {
+        display: flex;
+    }
+    
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        width: 80%;
+        max-width: 300px;
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
     }
     
     .content-area {
         margin-left: 0;
         width: 100%;
-        height: auto;
-        min-height: calc(100vh - 300px);
-    }
-    
-    .main-page {
-        flex-direction: column;
-        height: auto;
+        height: 100vh;
     }
     
     .gallery {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
         padding: 1rem;
         gap: 1rem;
     }
     
     .gallery-item {
-        height: 60vh;
+        height: auto;
+        width: 100%;
+    }
+    
+    .gallery-item img {
+        width: 100%;
+        height: auto;
+        max-height: 70vh;
     }
     
     .about-content,
     .contact-content {
-        padding: 2rem;
+        padding: 2rem 1.5rem;
+        margin-top: 60px;
     }
     
-    .title-fr {
-        letter-spacing: 0.2em;
+    .placeholder {
+        font-size: 1.2rem;
+        padding: 0 1rem;
     }
     
     .nav-btn {
@@ -415,9 +529,50 @@ body {
     }
 }
 
-@media (max-width: 480px) {
+/* Mobile landscape spécifique */
+@media (max-width: 768px) and (orientation: landscape) {
     .sidebar {
-        padding: 0.75rem;
+        width: 200px;
+        transform: translateX(0);
+    }
+    
+    .hamburger {
+        display: none;
+    }
+    
+    .content-area {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+    }
+    
+    .gallery {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+    
+    .gallery-item {
+        height: calc(100vh - 2rem);
+        width: auto;
+    }
+    
+    .gallery-item img {
+        height: 100%;
+        width: auto;
+    }
+    
+    .about-content,
+    .contact-content {
+        margin-top: 0;
+        padding: 2rem;
+    }
+}
+
+/* Très petits écrans */
+@media (max-width: 480px) {
+    .site-title {
+        font-size: 1rem;
+        letter-spacing: 0.15em;
     }
     
     .menu-item {
@@ -432,5 +587,15 @@ body {
     
     .footer {
         font-size: 0.65rem;
+    }
+    
+    .about-content,
+    .contact-content {
+        padding: 1.5rem 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .gallery {
+        padding: 0.5rem;
     }
 }

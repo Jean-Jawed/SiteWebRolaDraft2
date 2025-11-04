@@ -23,13 +23,31 @@ const lightboxImage = document.getElementById('lightboxImage');
 const closeLightbox = document.getElementById('closeLightbox');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
+const hamburger = document.getElementById('hamburger');
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
 
 // Site title click to reload
 document.getElementById('siteTitle').addEventListener('click', () => {
     window.location.href = 'main.html';
 });
 
-// Menu interactions
+// Hamburger menu toggle
+if (hamburger) {
+    hamburger.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        hamburger.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+    });
+    
+    sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        hamburger.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+    });
+}
+
+// Menu interactions - Expandable sections
 document.querySelectorAll('.expandable').forEach(item => {
     item.addEventListener('click', (e) => {
         if (e.target.classList.contains('menu-title') || e.target.classList.contains('expandable')) {
@@ -44,6 +62,7 @@ document.querySelectorAll('.submenu-item').forEach(item => {
         const project = item.getAttribute('data-project');
         loadProject(project);
         setActiveMenu(item);
+        closeMobileMenu();
     });
 });
 
@@ -55,14 +74,26 @@ document.querySelectorAll('.menu-item[data-page]').forEach(item => {
         if (page === 'about') {
             showAbout();
             setActiveMenu(item);
+            closeMobileMenu();
         } else if (page === 'contact') {
             showContact();
             setActiveMenu(item);
+            closeMobileMenu();
         } else if (page === 'insta') {
             window.open('https://www.instagram.com/', '_blank');
         }
     });
 });
+
+function closeMobileMenu() {
+    if (window.innerWidth <= 768) {
+        sidebar.classList.remove('open');
+        if (hamburger) {
+            hamburger.classList.remove('active');
+        }
+        sidebarOverlay.classList.remove('active');
+    }
+}
 
 function setActiveMenu(activeItem) {
     document.querySelectorAll('.menu-item, .submenu-item').forEach(item => {
@@ -71,14 +102,18 @@ function setActiveMenu(activeItem) {
     activeItem.classList.add('active');
 }
 
-function loadProject(projectName) {
-    currentImages = projects[projectName];
-    
-    // Hide everything
+function hideAllContent() {
     placeholder.classList.add('hidden');
     gallery.classList.remove('visible');
     aboutContent.classList.remove('visible');
     contactContent.classList.remove('visible');
+    contentArea.scrollTop = 0;
+}
+
+function loadProject(projectName) {
+    currentImages = projects[projectName];
+    
+    hideAllContent();
     
     setTimeout(() => {
         gallery.innerHTML = '';
@@ -118,10 +153,7 @@ function preloadNextImage() {
 }
 
 function showAbout() {
-    placeholder.classList.add('hidden');
-    gallery.classList.remove('visible');
-    aboutContent.classList.remove('visible');
-    contactContent.classList.remove('visible');
+    hideAllContent();
     
     setTimeout(() => {
         contentArea.classList.add('has-content');
@@ -130,10 +162,7 @@ function showAbout() {
 }
 
 function showContact() {
-    placeholder.classList.add('hidden');
-    gallery.classList.remove('visible');
-    aboutContent.classList.remove('visible');
-    contactContent.classList.remove('visible');
+    hideAllContent();
     
     setTimeout(() => {
         contentArea.classList.add('has-content');
@@ -204,4 +233,20 @@ window.addEventListener('load', () => {
     setTimeout(() => {
         document.body.style.opacity = '1';
     }, 100);
+});
+
+// Handle window resize
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        // Close mobile menu on resize to desktop
+        if (window.innerWidth > 768) {
+            sidebar.classList.remove('open');
+            if (hamburger) {
+                hamburger.classList.remove('active');
+            }
+            sidebarOverlay.classList.remove('active');
+        }
+    }, 250);
 });
